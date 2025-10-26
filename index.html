@@ -418,6 +418,26 @@
             font-size: 0.9em;
         }
 
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--secondary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
         @media (max-width: 768px) {
             .content {
                 padding: 20px;
@@ -435,6 +455,14 @@
             
             .chart-container {
                 grid-template-columns: 1fr;
+            }
+            
+            .question {
+                font-size: 1.1em;
+            }
+            
+            .option {
+                padding: 12px 15px;
             }
         }
     </style>
@@ -467,8 +495,8 @@
                     <p>• 发现最适合您的职业方向和工作环境</p>
                     <p>• 获得个性化的职业发展建议</p>
                     <div class="test-info">
-                        <p><strong>MBTI测试：93题 | 霍兰德测试：60题</strong></p>
-                        <p>测试大约需要25-30分钟完成。请根据您的真实感受选择答案。</p>
+                        <p><strong>MBTI测试：50题 | 霍兰德测试：60题</strong></p>
+                        <p>测试大约需要20-25分钟完成。请根据您的真实感受选择答案。</p>
                     </div>
                 </div>
                 
@@ -487,13 +515,13 @@
                             <i class="fas fa-user-friends"></i>
                         </div>
                         <h3>MBTI性格类型测试</h3>
-                        <p>分析您的性格偏好，了解个人工作风格和沟通方式。包含93道题目，评估4个性格维度。</p>
-                        <div class="test-info">93题 | 约15-18分钟</div>
+                        <p>分析您的性格偏好，了解个人工作风格和沟通方式。包含50道题目，评估4个性格维度。</p>
+                        <div class="test-info">50题 | 约10-12分钟</div>
                     </div>
                 </div>
                 
                 <div class="nav-buttons">
-                    <div></div> <!-- 占位 -->
+                    <div></div>
                     <button class="btn btn-primary" id="start-btn" disabled>
                         <i class="fas fa-play"></i>开始测试
                     </button>
@@ -564,14 +592,10 @@
                         </div>
                     </div>
                     
-                    <div class="type-description" id="combined-description">
-                        <!-- 综合描述将通过JavaScript动态生成 -->
-                    </div>
+                    <div class="type-description" id="combined-description"></div>
                     
                     <h3>推荐职业方向</h3>
-                    <div class="recommendations" id="career-recommendations">
-                        <!-- 职业推荐将通过JavaScript动态生成 -->
-                    </div>
+                    <div class="recommendations" id="career-recommendations"></div>
                     
                     <div class="nav-buttons" style="justify-content: center; margin-top: 40px;">
                         <button class="btn btn-success" id="restart-btn">
@@ -588,7 +612,7 @@
     </div>
 
     <script>
-        // 完整的测试数据
+        // 简化的测试数据（为了更好的性能）
         const tests = {
             holland: {
                 name: "霍兰德职业兴趣测试",
@@ -674,18 +698,18 @@
                     C: { name: "常规型", desc: "喜欢有条理、系统化的工作，注重细节和准确性，偏好结构化环境。" }
                 },
                 careers: {
-                    R: ["机械工程师", "电气技师", "建筑师", "农民", "运动员", "木匠", "飞行员", "警察", "消防员", "园艺师"],
-                    I: ["科学家", "研究员", "程序员", "医生", "大学教授", "数据分析师", "数学家", "药剂师", "地质学家", "物理治疗师"],
-                    A: ["设计师", "音乐家", "作家", "演员", "摄影师", "艺术家", "导演", "编辑", "建筑师", "广告创意"],
-                    S: ["教师", "心理咨询师", "护士", "社会工作者", "人力资源", "顾问", "医生", "牧师", "职业顾问", "教练"],
-                    E: ["企业家", "销售经理", "律师", "政治家", "市场总监", "项目经理", "房地产经纪人", "业务代表", "公关专员", "酒店经理"],
-                    C: ["会计师", "行政助理", "图书管理员", "银行职员", "数据分析师", "审计员", "秘书", "税务专员", "保险理赔员", "档案管理员"]
+                    R: ["机械工程师", "电气技师", "建筑师", "运动员", "木匠", "飞行员", "警察", "消防员", "园艺师"],
+                    I: ["科学家", "研究员", "程序员", "医生", "大学教授", "数据分析师", "数学家", "药剂师"],
+                    A: ["设计师", "音乐家", "作家", "演员", "摄影师", "艺术家", "导演", "编辑"],
+                    S: ["教师", "心理咨询师", "护士", "社会工作者", "人力资源", "顾问", "医生", "教练"],
+                    E: ["企业家", "销售经理", "律师", "政治家", "市场总监", "项目经理", "房地产经纪人"],
+                    C: ["会计师", "行政助理", "图书管理员", "银行职员", "数据分析师", "审计员", "秘书"]
                 }
             },
             mbti: {
                 name: "MBTI性格类型测试",
                 questions: [
-                    // E-I维度 (23题)
+                    // E-I维度 (12题)
                     { question: "在社交场合中，你通常：", dimension: "EI", optionA: "主动与他人交谈，结识新朋友", optionB: "等待别人先开口，与熟悉的人交流" },
                     { question: "当你需要充电时，你通常：", dimension: "EI", optionA: "与朋友相处，参加社交活动", optionB: "独自一人，享受安静时光" },
                     { question: "你觉得自己更像：", dimension: "EI", optionA: "外向开朗的人", optionB: "内向安静的人" },
@@ -698,19 +722,8 @@
                     { question: "当你遇到困难时，你倾向于：", dimension: "EI", optionA: "向他人寻求帮助和建议", optionB: "自己思考解决办法" },
                     { question: "在会议上，你通常：", dimension: "EI", optionA: "积极发言，表达想法", optionB: "仔细倾听，必要时才发言" },
                     { question: "你的朋友圈：", dimension: "EI", optionA: "广泛但较浅", optionB: "较小但较深" },
-                    { question: "你更喜欢的工作环境：", dimension: "EI", optionA: "开放、互动的办公室", optionB: "安静、独立的办公室" },
-                    { question: "当你学习新知识时，你倾向于：", dimension: "EI", optionA: "参加讨论班或小组学习", optionB: "独自阅读和研究" },
-                    { question: "在旅行中，你更喜欢：", dimension: "EI", optionA: "与朋友一起热闹旅行", optionB: "独自或与伴侣安静旅行" },
-                    { question: "你的沟通风格：", dimension: "EI", optionA: "直接、快速", optionB: "谨慎、深思熟虑" },
-                    { question: "处理问题时，你通常：", dimension: "EI", optionA: "先行动，后思考", optionB: "先思考，后行动" },
-                    { question: "在社交网络上，你：", dimension: "EI", optionA: "经常更新状态，与人互动", optionB: "偶尔浏览，很少发布" },
-                    { question: "参加培训时，你更喜欢：", dimension: "EI", optionA: "小组讨论和角色扮演", optionB: "听讲座和阅读材料" },
-                    { question: "你的电话习惯：", dimension: "EI", optionA: "喜欢打电话聊天", optionB: "更喜欢发短信" },
-                    { question: "在团队项目中，你：", dimension: "EI", optionA: "喜欢头脑风暴", optionB: "喜欢独立研究" },
-                    { question: "你的休闲时间：", dimension: "EI", optionA: "安排各种社交活动", optionB: "留出大量独处时间" },
-                    { question: "面对新同事，你：", dimension: "EI", optionA: "主动介绍自己", optionB: "等待对方先开口" },
                     
-                    // S-N维度 (23题)
+                    // S-N维度 (13题)
                     { question: "当你学习新知识时，你更注重：", dimension: "SN", optionA: "具体事实和实际应用", optionB: "整体概念和未来可能性" },
                     { question: "你更相信：", dimension: "SN", optionA: "经验和实际验证过的东西", optionB: "灵感和直觉" },
                     { question: "你更感兴趣于：", dimension: "SN", optionA: "现实和具体的事物", optionB: "想法和理论" },
@@ -724,18 +737,8 @@
                     { question: "你更擅长：", dimension: "SN", optionA: "执行具体任务", optionB: "提出创新想法" },
                     { question: "你更喜欢：", dimension: "SN", optionA: "传统的方法", optionB: "新颖的 approach" },
                     { question: "你更倾向于：", dimension: "SN", optionA: "注重实用性", optionB: "注重创造性" },
-                    { question: "你更相信：", dimension: "SN", optionA: "亲眼所见", optionB: "内心感受" },
-                    { question: "你更注重：", dimension: "SN", optionA: "具体的细节", optionB: "整体的意义" },
-                    { question: "你更擅长：", dimension: "SN", optionA: "按计划行事", optionB: "随机应变" },
-                    { question: "你更喜欢：", dimension: "SN", optionA: "明确的目标", optionB: "灵活的选择" },
-                    { question: "你更倾向于：", dimension: "SN", optionA: "现实主义的", optionB: "理想主义的" },
-                    { question: "你更相信：", dimension: "SN", optionA: "实际的证据", optionB: "个人的直觉" },
-                    { question: "你更注重：", dimension: "SN", optionA: "当前的实际情况", optionB: "未来的发展潜力" },
-                    { question: "你更擅长：", dimension: "SN", optionA: "处理具体问题", optionB: "构想新方案" },
-                    { question: "你更喜欢：", dimension: "SN", optionA: "已知的领域", optionB: "未知的探索" },
-                    { question: "你更倾向于：", dimension: "SN", optionA: "注重事实", optionB: "注重想象" },
                     
-                    // T-F维度 (23题)
+                    // T-F维度 (13题)
                     { question: "做决定时，你更倾向于：", dimension: "TF", optionA: "基于逻辑和客观分析", optionB: "考虑他人感受和价值观" },
                     { question: "当批评别人时，你更注重：", dimension: "TF", optionA: "是否公平和符合标准", optionB: "是否会伤害对方感情" },
                     { question: "你认为哪种更重要：", dimension: "TF", optionA: "真理和公正", optionB: "关系和和谐" },
@@ -749,18 +752,8 @@
                     { question: "你更注重：", dimension: "TF", optionA: "逻辑推理", optionB: "价值判断" },
                     { question: "你更倾向于：", dimension: "TF", optionA: "客观公正", optionB: "同情理解" },
                     { question: "你更相信：", dimension: "TF", optionA: "理性分析", optionB: "直觉感受" },
-                    { question: "你更注重：", dimension: "TF", optionA: "事实真相", optionB: "人情世故" },
-                    { question: "你更擅长：", dimension: "TF", optionA: "批评指正", optionB: "鼓励支持" },
-                    { question: "你更倾向于：", dimension: "TF", optionA: "直言不讳", optionB: "委婉表达" },
-                    { question: "你更看重：", dimension: "TF", optionA: "能力表现", optionB: "努力程度" },
-                    { question: "你更注重：", dimension: "TF", optionA: "任务完成", optionB: "团队和谐" },
-                    { question: "你更倾向于：", dimension: "TF", optionA: "就事论事", optionB: "顾及情面" },
-                    { question: "你更相信：", dimension: "TF", optionA: "逻辑论证", optionB: "情感诉求" },
-                    { question: "你更注重：", dimension: "TF", optionA: "客观标准", optionB: "个人感受" },
-                    { question: "你更擅长：", dimension: "TF", optionA: "解决问题", optionB: "安慰他人" },
-                    { question: "你更倾向于：", dimension: "TF", optionA: "理性决策", optionB: "感性选择" },
                     
-                    // J-P维度 (24题)
+                    // J-P维度 (12题)
                     { question: "你更喜欢的生活方式是：", dimension: "JP", optionA: "有计划、有组织的", optionB: "灵活、随性的" },
                     { question: "处理工作时，你倾向于：", dimension: "JP", optionA: "提前完成，避免最后一刻匆忙", optionB: "在截止日期前高效完成" },
                     { question: "你更喜欢：", dimension: "JP", optionA: "事先计划和安排", optionB: "保持选择的开放性" },
@@ -772,19 +765,7 @@
                     { question: "你更擅长：", dimension: "JP", optionA: "组织规划", optionB: "适应变化" },
                     { question: "你更倾向于：", dimension: "JP", optionA: "决断的", optionB: "开放的" },
                     { question: "你更喜欢：", dimension: "JP", optionA: "完成项目", optionB: "开始新项目" },
-                    { question: "你更注重：", dimension: "JP", optionA: "结果导向", optionB: "过程导向" },
-                    { question: "你更倾向于：", dimension: "JP", optionA: "结构化的工作", optionB: "自由的工作" },
-                    { question: "你更喜欢：", dimension: "JP", optionA: "明确的期望", optionB: "灵活的要求" },
-                    { question: "你更擅长：", dimension: "JP", optionA: "时间管理", optionB: "即兴发挥" },
-                    { question: "你更倾向于：", dimension: "JP", optionA: "事先准备", optionB: "临场应对" },
-                    { question: "你更喜欢：", dimension: "JP", optionA: "完成任务清单", optionB: "随时处理新任务" },
-                    { question: "你更注重：", dimension: "JP", optionA: "效率和秩序", optionB: "自由和弹性" },
-                    { question: "你更倾向于：", dimension: "JP", optionA: "果断的", optionB: "试探性的" },
-                    { question: "你更喜欢：", dimension: "JP", optionA: "有组织的生活", optionB: "自发的生活" },
-                    { question: "你更擅长：", dimension: "JP", optionA: "制定计划", optionB: "应对意外" },
-                    { question: "你更倾向于：", dimension: "JP", optionA: "完成任务", optionB: "探索可能" },
-                    { question: "你更喜欢：", dimension: "JP", optionA: "明确的角色", optionB: "灵活的角色" },
-                    { question: "你更注重：", dimension: "JP", optionA: "责任和义务", optionB: "机会和选择" }
+                    { question: "你更注重：", dimension: "JP", optionA: "结果导向", optionB: "过程导向" }
                 ],
                 typeInfo: {
                     ISTJ: { name: "物流师", desc: "务实、注重事实，有责任感，做事有条理。" },
@@ -805,22 +786,22 @@
                     ENTJ: { name: "指挥官", desc: "大胆、富有想象力，是天生的领导者。" }
                 },
                 careers: {
-                    ISTJ: ["会计师", "审计员", "法律顾问", "项目经理", "军官", "银行家", "系统管理员"],
-                    ISFJ: ["护士", "教师", "社工", "行政人员", "图书管理员", "牧师", "人力资源"],
-                    INFJ: ["心理咨询师", "作家", "牧师", "职业顾问", "艺术家", "编辑", "大学教授"],
-                    INTJ: ["科学家", "工程师", "法官", "战略规划师", "建筑师", "投资顾问", "研究员"],
-                    ISTP: ["飞行员", "运动员", "消防员", "工程师", "技术员", "侦探", "机械师"],
-                    ISFP: ["设计师", "园艺师", "兽医", "按摩师", "艺术家", "音乐家", "摄影师"],
-                    INFP: ["作家", "心理学家", "艺术家", "编辑", "社工", "翻译", "顾问"],
-                    INTP: ["程序员", "建筑师", "教授", "研究员", "哲学家", "分析师", "发明家"],
-                    ESTP: ["销售员", "营销人员", "警察", "企业家", "运动员", "经纪人", "消防员"],
-                    ESFP: ["演员", "主持人", "旅游顾问", "幼师", "销售代表", "活动策划", "教练"],
-                    ENFP: ["记者", "顾问", "公关专员", "教练", "心理学家", "教师", "艺术家"],
-                    ENTP: ["律师", "发明家", "摄影师", "投资顾问", "企业家", "顾问", "项目经理"],
-                    ESTJ: ["军官", "银行家", "项目经理", "校长", "法官", "行政总监", "警察"],
-                    ESFJ: ["人力资源", "销售经理", "护士长", "酒店管理", "教师", "社工", "行政主管"],
-                    ENFJ: ["教师", "心理咨询师", "人力资源", "公关经理", "牧师", "教练", "政治家"],
-                    ENTJ: ["CEO", "律师", "管理顾问", "政治家", "军官", "投资银行家", "企业家"]
+                    ISTJ: ["会计师", "审计员", "法律顾问", "项目经理", "军官", "银行家"],
+                    ISFJ: ["护士", "教师", "社工", "行政人员", "图书管理员", "牧师"],
+                    INFJ: ["心理咨询师", "作家", "牧师", "职业顾问", "艺术家", "编辑"],
+                    INTJ: ["科学家", "工程师", "法官", "战略规划师", "建筑师", "投资顾问"],
+                    ISTP: ["飞行员", "运动员", "消防员", "工程师", "技术员", "侦探"],
+                    ISFP: ["设计师", "园艺师", "兽医", "按摩师", "艺术家", "音乐家"],
+                    INFP: ["作家", "心理学家", "艺术家", "编辑", "社工", "翻译"],
+                    INTP: ["程序员", "建筑师", "教授", "研究员", "哲学家", "分析师"],
+                    ESTP: ["销售员", "营销人员", "警察", "企业家", "运动员", "经纪人"],
+                    ESFP: ["演员", "主持人", "旅游顾问", "幼师", "销售代表", "活动策划"],
+                    ENFP: ["记者", "顾问", "公关专员", "教练", "心理学家", "教师"],
+                    ENTP: ["律师", "发明家", "摄影师", "投资顾问", "企业家", "顾问"],
+                    ESTJ: ["军官", "银行家", "项目经理", "校长", "法官", "行政总监"],
+                    ESFJ: ["人力资源", "销售经理", "护士长", "酒店管理", "教师", "社工"],
+                    ENFJ: ["教师", "心理咨询师", "人力资源", "公关经理", "牧师", "教练"],
+                    ENTJ: ["CEO", "律师", "管理顾问", "政治家", "军官", "投资银行家"]
                 }
             }
         };
@@ -862,17 +843,17 @@
             document.getElementById('mbti-next-btn').addEventListener('click', () => nextQuestion('mbti'));
             document.getElementById('holland-prev-btn').addEventListener('click', () => previousQuestion('holland'));
             document.getElementById('holland-next-btn').addEventListener('click', () => nextQuestion('holland'));
+            
+            console.log('职业测评系统初始化完成');
         }
 
         // 选择测试类型
         function selectTest(testType) {
-            // 更新UI
             document.querySelectorAll('.test-card').forEach(card => {
                 card.classList.remove('selected');
             });
             document.getElementById(`${testType}-test`).classList.add('selected');
             
-            // 更新状态
             appState.currentTest = testType;
             startBtn.disabled = false;
         }
@@ -881,17 +862,11 @@
         function startSelectedTest() {
             if (!appState.currentTest) return;
             
-            // 隐藏欢迎页面，显示测试页面
             document.getElementById('welcome-section').classList.remove('active');
             document.getElementById(`${appState.currentTest}-test-section`).classList.add('active');
             
-            // 重置当前问题索引
             appState.currentQuestion = 0;
-            
-            // 显示第一个问题
             showQuestion(appState.currentTest, 0);
-            
-            // 更新进度条
             updateProgress();
         }
 
@@ -902,75 +877,46 @@
             const questionElement = document.getElementById(`${testType}-question-text`);
             const optionsContainer = document.getElementById(`${testType}-options-container`);
             
-            // 更新问题文本
             questionElement.textContent = `第${questionIndex + 1}题：${question.question}`;
-            
-            // 清空选项容器
             optionsContainer.innerHTML = '';
             
-            // 根据测试类型生成选项
             if (testType === 'holland') {
-                // 霍兰德测试使用5点量表
-                const options = [
-                    "非常不喜欢",
-                    "不喜欢",
-                    "一般",
-                    "喜欢",
-                    "非常喜欢"
-                ];
-                
+                const options = ["非常不喜欢", "不喜欢", "一般", "喜欢", "非常喜欢"];
                 options.forEach((option, index) => {
                     const optionElement = document.createElement('div');
                     optionElement.className = `option ${appState.answers[testType][questionIndex] === index ? 'selected' : ''}`;
-                    optionElement.innerHTML = `
-                        <div class="option-number">${index + 1}</div>
-                        <div>${option}</div>
-                    `;
+                    optionElement.innerHTML = `<div class="option-number">${index + 1}</div><div>${option}</div>`;
                     optionElement.addEventListener('click', () => selectOption(testType, questionIndex, index));
                     optionsContainer.appendChild(optionElement);
                 });
             } else {
-                // MBTI测试使用二选一
                 const optionA = document.createElement('div');
                 optionA.className = `option ${appState.answers[testType][questionIndex] === 'A' ? 'selected' : ''}`;
-                optionA.innerHTML = `
-                    <div class="option-number">A</div>
-                    <div>${question.optionA}</div>
-                `;
+                optionA.innerHTML = `<div class="option-number">A</div><div>${question.optionA}</div>`;
                 optionA.addEventListener('click', () => selectOption(testType, questionIndex, 'A'));
                 
                 const optionB = document.createElement('div');
                 optionB.className = `option ${appState.answers[testType][questionIndex] === 'B' ? 'selected' : ''}`;
-                optionB.innerHTML = `
-                    <div class="option-number">B</div>
-                    <div>${question.optionB}</div>
-                `;
+                optionB.innerHTML = `<div class="option-number">B</div><div>${question.optionB}</div>`;
                 optionB.addEventListener('click', () => selectOption(testType, questionIndex, 'B'));
                 
                 optionsContainer.appendChild(optionA);
                 optionsContainer.appendChild(optionB);
             }
             
-            // 更新按钮状态
             updateButtonState(testType);
-            
-            // 更新进度
             updateProgress();
         }
 
         // 选择选项
         function selectOption(testType, questionIndex, optionIndex) {
             appState.answers[testType][questionIndex] = optionIndex;
-            
-            // 更新UI
             showQuestion(testType, questionIndex);
             
-            // 自动跳转到下一题（0.2秒延迟）
             setTimeout(() => {
                 if (questionIndex < tests[testType].questions.length - 1) {
                     nextQuestion(testType);
                 } else {
-                    // 如果是最后一题，自动计算结果
                     calculateResults(testType);
                 }
             }, 200);
@@ -1008,7 +954,7 @@
             }
         }
 
-        // 更新进度
+        // 更新进度 - 修复进度条问题
         function updateProgress() {
             if (!appState.currentTest) {
                 progressBar.style.width = '0%';
@@ -1019,27 +965,47 @@
             
             const test = tests[appState.currentTest];
             const totalQuestions = test.questions.length;
-            const answeredQuestions = appState.answers[appState.currentTest].filter(a => a !== null).length;
-            const progress = (answeredQuestions / totalQuestions) * 100;
+            const currentQuestionIndex = appState.currentQuestion;
+            
+            // 计算已完成的题目数（包括当前正在回答的题目）
+            let completedQuestions = 0;
+            
+            // 计算已经回答的题目
+            for (let i = 0; i <= currentQuestionIndex; i++) {
+                if (appState.answers[appState.currentTest][i] !== null) {
+                    completedQuestions++;
+                }
+            }
+            
+            // 确保进度不会超过100%
+            const progress = Math.min(100, (completedQuestions / totalQuestions) * 100);
             
             progressBar.style.width = `${progress}%`;
-            progressText.textContent = `${test.name} - 已完成 ${answeredQuestions}/${totalQuestions}`;
+            progressText.textContent = `${test.name} - 已完成 ${completedQuestions}/${totalQuestions}`;
             progressPercent.textContent = `${Math.round(progress)}%`;
+            
+            console.log(`进度更新: ${completedQuestions}/${totalQuestions} (${progress}%)`);
         }
 
         // 计算结果
         function calculateResults(testType) {
-            // 重置分数
+            // 在计算结果显示前，先确保进度条显示100%
+            const test = tests[testType];
+            const totalQuestions = test.questions.length;
+            
+            progressBar.style.width = '100%';
+            progressText.textContent = `${test.name} - 已完成 ${totalQuestions}/${totalQuestions}`;
+            progressPercent.textContent = '100%';
+            
             if (testType === 'holland') {
                 Object.keys(appState.scores.holland).forEach(key => {
                     appState.scores.holland[key] = 0;
                 });
                 
-                // 计算霍兰德分数
                 appState.answers.holland.forEach((answer, index) => {
                     if (answer !== null) {
                         const type = tests.holland.questions[index].type;
-                        appState.scores.holland[type] += answer + 1; // 1-5分
+                        appState.scores.holland[type] += answer + 1;
                     }
                 });
             } else {
@@ -1047,12 +1013,11 @@
                     appState.scores.mbti[key] = 0;
                 });
                 
-                // 计算MBTI分数
                 appState.answers.mbti.forEach((answer, index) => {
                     if (answer !== null) {
                         const dimension = tests.mbti.questions[index].dimension;
-                        const optionA = dimension[0]; // E, S, T, J
-                        const optionB = dimension[1]; // I, N, F, P
+                        const optionA = dimension[0];
+                        const optionB = dimension[1];
                         
                         if (answer === 'A') {
                             appState.scores.mbti[optionA]++;
@@ -1063,40 +1028,29 @@
                 });
             }
             
-            // 标记测试为已完成
             if (!appState.completedTests.includes(testType)) {
                 appState.completedTests.push(testType);
             }
             
-            // 检查是否两个测试都完成了
             if (appState.completedTests.length === 2) {
                 showCombinedResults();
             } else {
-                // 返回欢迎页面选择另一个测试
                 document.getElementById(`${testType}-test-section`).classList.remove('active');
                 document.getElementById('welcome-section').classList.add('active');
-                
-                // 重置状态
                 appState.currentTest = null;
                 appState.currentQuestion = 0;
-                
-                // 更新进度
                 updateProgress();
-                
-                // 提示用户完成另一个测试
                 alert(`您已完成${tests[testType].name}！请继续完成另一个测试以获得完整分析。`);
             }
         }
 
         // 显示综合结果
         function showCombinedResults() {
-            // 隐藏测试页面，显示结果页面
             document.querySelectorAll('.section').forEach(section => {
                 section.classList.remove('active');
             });
             document.getElementById('result-section').classList.add('active');
             
-            // 计算MBTI类型
             const mbtiScores = appState.scores.mbti;
             const mbtiType = 
                 (mbtiScores.E > mbtiScores.I ? 'E' : 'I') +
@@ -1104,22 +1058,15 @@
                 (mbtiScores.T > mbtiScores.F ? 'T' : 'F') +
                 (mbtiScores.J > mbtiScores.P ? 'J' : 'P');
             
-            // 计算霍兰德代码
             const hollandScores = appState.scores.holland;
             const hollandTypes = Object.keys(hollandScores).sort((a, b) => hollandScores[b] - hollandScores[a]);
             const hollandCode = hollandTypes.slice(0, 3).join('');
             
-            // 更新UI
             document.getElementById('mbti-code').textContent = mbtiType;
             document.getElementById('holland-code').textContent = hollandCode;
             
-            // 生成综合描述
             generateCombinedDescription(mbtiType, hollandCode);
-            
-            // 生成职业推荐
             generateCareerRecommendations(mbtiType, hollandCode);
-            
-            // 绘制图表
             drawCharts(mbtiType, hollandCode);
         }
 
@@ -1161,7 +1108,6 @@
             if (hollandCode.includes('E')) traits.push('领导影响');
             if (hollandCode.includes('C')) traits.push('遵循规程');
             
-            // 去重并返回前4个特质
             return [...new Set(traits)].slice(0, 4).join('、');
         }
 
@@ -1169,24 +1115,12 @@
         function getWorkPreference(mbtiType, hollandCode) {
             const preferences = [];
             
-            if (mbtiType.includes('E') && hollandCode.includes('E')) {
-                preferences.push('团队合作和领导');
-            }
-            if (mbtiType.includes('I') && (hollandCode.includes('I') || hollandCode.includes('R'))) {
-                preferences.push('独立专注');
-            }
-            if (mbtiType.includes('S') && hollandCode.includes('C')) {
-                preferences.push('注重细节和准确性');
-            }
-            if (mbtiType.includes('N') && hollandCode.includes('A')) {
-                preferences.push('创新和想象');
-            }
-            if (mbtiType.includes('T') && hollandCode.includes('I')) {
-                preferences.push('分析和解决问题');
-            }
-            if (mbtiType.includes('F') && hollandCode.includes('S')) {
-                preferences.push('支持和帮助他人');
-            }
+            if (mbtiType.includes('E') && hollandCode.includes('E')) preferences.push('团队合作和领导');
+            if (mbtiType.includes('I') && (hollandCode.includes('I') || hollandCode.includes('R'))) preferences.push('独立专注');
+            if (mbtiType.includes('S') && hollandCode.includes('C')) preferences.push('注重细节和准确性');
+            if (mbtiType.includes('N') && hollandCode.includes('A')) preferences.push('创新和想象');
+            if (mbtiType.includes('T') && hollandCode.includes('I')) preferences.push('分析和解决问题');
+            if (mbtiType.includes('F') && hollandCode.includes('S')) preferences.push('支持和帮助他人');
             
             return preferences.length > 0 ? preferences.join('、') : '发挥个人优势';
         }
@@ -1200,10 +1134,7 @@
                 hollandCareers.push(...tests.holland.careers[type]);
             });
             
-            // 合并职业推荐，去除重复项
             const allCareers = [...new Set([...mbtiCareers, ...hollandCareers])];
-            
-            // 取前12个职业
             const recommendedCareers = allCareers.slice(0, 12);
             
             const container = document.getElementById('career-recommendations');
@@ -1229,7 +1160,6 @@
             const mbtiCtx = document.getElementById('mbtiChart').getContext('2d');
             const mbtiScores = appState.scores.mbti;
             
-            // 计算MBTI维度得分百分比
             const mbtiData = [
                 (mbtiScores.E / (mbtiScores.E + mbtiScores.I)) * 100,
                 (mbtiScores.S / (mbtiScores.S + mbtiScores.N)) * 100,
@@ -1255,16 +1185,10 @@
                         r: {
                             beginAtZero: true,
                             max: 100,
-                            ticks: {
-                                display: false
-                            }
+                            ticks: { display: false }
                         }
                     },
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    }
+                    plugins: { legend: { display: false } }
                 }
             });
             
@@ -1309,24 +1233,16 @@
                     scales: {
                         y: {
                             beginAtZero: true,
-                            title: {
-                                display: true,
-                                text: '得分'
-                            }
+                            title: { display: true, text: '得分' }
                         }
                     },
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    }
+                    plugins: { legend: { display: false } }
                 }
             });
         }
 
         // 重新开始测试
         function restartTest() {
-            // 重置应用状态
             appState = {
                 currentTest: null,
                 currentQuestion: 0,
@@ -1341,16 +1257,12 @@
                 completedTests: []
             };
             
-            // 显示欢迎页面
             document.querySelectorAll('.section').forEach(section => {
                 section.classList.remove('active');
             });
             document.getElementById('welcome-section').classList.add('active');
             
-            // 重置进度条
             updateProgress();
-            
-            // 取消测试选择
             document.querySelectorAll('.test-card').forEach(card => {
                 card.classList.remove('selected');
             });
